@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>የዶርማችን የቅጣት መዝገብ</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      color: #0c4a6e;
+      min-height: 100vh;
+      padding-bottom: 36px;
+    }
+    .top-bar {
+      background: #0284c7;
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+    }
+    .back-btn {
+      background: #eab64d;
+      color: #1f2937;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 20px;
+    }
+    .page-title { font-size: 16px; font-weight: 800; user-select: none; cursor: pointer; }
+    .container { max-width: 480px; margin: 0 auto; padding: 16px 14px; }
+    .section-label { font-size: 13px; font-weight: 800; margin-bottom: 8px; color: #0369a1; }
+    .profiles-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px; }
+    .profile-chip {
+      background: #ffffff;
+      border: 2px solid #bae6fd;
+      border-radius: 12px;
+      padding: 9px 4px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+      color: #0369a1;
+    }
+    .profile-chip span { display: block; font-size: 17px; margin-bottom: 2px; }
+    .profile-chip.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #eab64d;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
+    }
+    .table-container {
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.12);
+      border: 1px solid #bae6fd;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .table-header-info {
+      padding: 12px 14px;
+      background: #f0f9ff;
+      border-bottom: 1px solid #bae6fd;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .student-badge-title { font-size: 14.5px; font-weight: 800; color: #0284c7; }
+    .total-penalty-pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      background: #f1f5f9;
+      color: #475569;
+      padding: 4px 10px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+    }
+    .total-penalty-pill.has-debt { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+    .table-responsive { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; text-align: left; }
+    th { background: #0284c7; color: #ffffff; padding: 9px 8px; font-weight: 800; white-space: nowrap; }
+    td { padding: 10px 8px; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    .status-tag { display: inline-block; padding: 2px 7px; border-radius: 10px; font-weight: 800; font-size: 10.5px; white-space: nowrap; }
+    .status-debt { background: #fee2e2; color: #b91c1c; }
+    .status-done { background: #dcfce7; color: #15803d; }
+    .empty-row td { text-align: center; padding: 24px 10px; color: #64748b; font-weight: 600; }
+    .admin-panel {
+      display: none;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 14px;
+      border: 2px dashed #0284c7;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      margin-top: 14px;
+    }
+    .admin-panel.active { display: block; }
+    .admin-title { font-size: 13.5px; font-weight: 800; color: #0284c7; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .logout-link { color: #ef4444; font-size: 11.5px; cursor: pointer; text-decoration: underline; }
+    .form-group { margin-bottom: 9px; }
+    .form-group label { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 3px; }
+    .form-control { width: 100%; padding: 8px 10px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 8px; outline: none; }
+    .btn-submit { width: 100%; background: #0284c7; color: #ffffff; border: none; padding: 10px; border-radius: 8px; font-weight: 800; cursor: pointer; margin-top: 4px; }
+    .action-btn { background: none; border: none; cursor: pointer; font-size: 13px; padding: 2px 4px; }
+    .pin-modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .pin-modal-overlay.open { display: flex; }
+    .pin-modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 300px;
+      border-radius: 16px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+    .pin-title { font-size: 16px; font-weight: 800; color: #0284c7; margin-bottom: 4px; }
+    .pin-sub { font-size: 12px; color: #64748b; margin-bottom: 14px; }
+    .pin-box { width: 100%; max-width: 180px; padding: 10px; font-size: 20px; letter-spacing: 6px; text-align: center; border: 2px solid #0284c7; border-radius: 10px; outline: none; margin-bottom: 16px; }
+    .modal-btns { display: flex; gap: 8px; justify-content: center; }
+    .modal-btn { flex: 1; padding: 9px; border-radius: 8px; font-weight: 800; font-size: 13px; border: none; cursor: pointer; }
+    .modal-cancel { background: #e2e8f0; color: #475569; }
+    .modal-ok { background: #0284c7; color: #ffffff; }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a href="page2.html" class="back-btn">← Home</a>
+    <div class="page-title" onclick="handleSecretTap()">የቅጣት መዝገብ ⚖️</div>
+    <div style="width:54px;"></div>
+  </div>
+
+  <div class="container">
+    <div class="section-label">የተማሪውን Profile ምረጥ፦</div>
+    <div class="profiles-grid" id="profiles"></div>
+
+    <div class="table-container">
+      <div class="table-header-info">
+        <span class="student-badge-title" id="tableNameBadge">የፍፁም የቅጣት ሰንጠረዥ</span>
+        <span class="total-penalty-pill" id="totalPill">0 ቅጣት</span>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>ቀን</th>
+              <th>ምክንያት</th>
+              <th>የሚገዛው መፅሀፍ</th>
+              <th>ሁኔታ</th>
+              <th id="actionHeader" style="display:none;">እርምጃ</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="admin-panel" id="adminPanel">
+      <div class="admin-title">
+        <span>📝 አዲስ ቅጣት መዝግብ (Admin)</span>
+        <span class="logout-link" onclick="logoutAdmin()">🔒 ዝጋ</span>
+      </div>
+      
+      <div class="form-group">
+        <label>የተማሪ ስም</label>
+        <select class="form-control" id="formStudent">
+          <option value="ፍፁም">ፍፁም</option>
+          <option value="ኤልሻዳይ">ኤልሻዳይ</option>
+          <option value="Admin">Admin</option>
+          <option value="ዲን">ዲን</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>ያላፀዳበት ቀን (ምሳሌ፡ 12-04-2019)</label>
+        <input type="text" class="form-control" id="formDate" placeholder="ቀን-ወር-ዓ.ም">
+      </div>
+
+      <div class="form-group">
+        <label>ምክንያት</label>
+        <input type="text" class="form-control" id="formReason" placeholder="ምሳሌ፡ የሀሙስ ፅዳት ተራ ማሳለፍ">
+      </div>
+
+      <div class="form-group">
+        <label>የሚገዛው መፅሀፍ</label>
+        <input type="text" class="form-control" id="formBook" placeholder="የመፅሀፉ ርዕስ">
+      </div>
+
+      <button class="btn-submit" onclick="addPenaltyRecord()">መዝግብ እና አስቀምጥ ✓</button>
+    </div>
+  </div>
+
+  <div class="pin-modal-overlay" id="pinModal">
+    <div class="pin-modal-card">
+      <div class="pin-title">🔒 የአድሚን መለያ</div>
+      <div class="pin-sub">የአድሚን ሚስጥር ፒን አስገባ፦</div>
+      <input type="password" id="modalPinBox" class="pin-box" maxlength="6" inputmode="numeric" placeholder="••••">
+      <div class="modal-btns">
+        <button class="modal-btn modal-cancel" onclick="closePinModal()">ተመለስ</button>
+        <button class="modal-btn modal-ok" onclick="submitModalPin()">አረጋግጥ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 🌐 የ Cloud መረጃዎች 
+    // ==========================================
+    const BIN_ID ="6b1d5a169ae09061bba9ef5a" ;
+    const ACCESS_KEY = "$2a$10$YjMw0PFkxcOGafLZyxj5RekJcklNxpnhrTpXghwIPna5BrzKjeHhi";
+    const ADMIN_PIN = "1234";
+
+    const students = ["ፍፁም", "ኤልሻዳይ", "Admin", "ዲን"];
+
+    let penaltiesData = JSON.parse(localStorage.getItem("dormPenalties")) || {
+      "ፍፁም": [],
+      "ኤልሻዳይ": [],
+      "Admin": [],
+      "ዲን": []
+    };
+
+    let selectedStudent = "ፍፁም";
+    let isAdmin = localStorage.getItem("dormIsAdmin") === "true";
+
+    // 📡 1. ከ Cloud ላይ መረጃን አውርዶ ማሳያ
+    async function loadDataFromCloud() {
+      if (!BIN_ID || BIN_ID.includes("እዚህ")) return;
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+          headers: { "X-Access-Key": ACCESS_KEY }
+        });
+        if (res.ok) {
+          const result = await res.json();
+          if (result.record && typeof result.record === "object" && !Array.isArray(result.record)) {
+            penaltiesData = result.record;
+            localStorage.setItem("dormPenalties", JSON.stringify(penaltiesData));
+            render();
+          }
+        }
+      } catch (err) {
+        console.log("Cloud load offline/error:", err);
+      }
+    }
+
+    // 🚀 2. ወደ Cloud ላይ መረጃን መላኪያ
+    async function saveDataToCloud() {
+      localStorage.setItem("dormPenalties", JSON.stringify(penaltiesData));
+      render();
+
+      if (!BIN_ID || BIN_ID.includes("እዚህ")) return;
+      try {
+        await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Access-Key": ACCESS_KEY
+          },
+          body: JSON.stringify(penaltiesData)
+        });
+      } catch (err) {
+        alert("ኦንላይን ማስቀመጥ አልተቻለም፣ ኢንተርኔትህን አረጋግጥ!");
+      }
+    }
+
+    let tapCount = 0;
+    let tapTimer = null;
+
+    function handleSecretTap() {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 700);
+
+      if (tapCount >= 3) {
+        tapCount = 0;
+        if (isAdmin) {
+          alert("አድሚን ሆይ፣ ቀድመህ ገብተሃል!");
+        } else {
+          document.getElementById("modalPinBox").value = "";
+          document.getElementById("pinModal").classList.add("open");
+          document.getElementById("modalPinBox").focus();
+        }
+      }
+    }
+
+    function closePinModal() {
+      document.getElementById("pinModal").classList.remove("open");
+    }
+
+    function submitModalPin() {
+      const enteredPin = document.getElementById("modalPinBox").value.trim();
+      if (enteredPin === ADMIN_PIN) {
+        isAdmin = true;
+        localStorage.setItem("dormIsAdmin", "true");
+        closePinModal();
+        render();
+        document.getElementById("adminPanel").scrollIntoView({ behavior: 'smooth' });
+      } else {
+        alert("የተሳሳተ ፒን ነው!");
+      }
+    }
+
+    function logoutAdmin() {
+      if (confirm("የአድሚን ፎርሙን መዝጋት ትፈልጋለህ?")) {
+        isAdmin = false;
+        localStorage.setItem("dormIsAdmin", "false");
+        render();
+      }
+    }
+
+    function selectStudent(name) {
+      selectedStudent = name;
+      render();
+    }
+
+    function addPenaltyRecord() {
+      const student = document.getElementById("formStudent").value;
+      const date = document.getElementById("formDate").value.trim();
+      const reason = document.getElementById("formReason").value.trim();
+      const book = document.getElementById("formBook").value.trim();
+
+      if (!date || !reason || !book) {
+        alert("እባክህ ሁሉንም ሳጥኖች ሙላ!");
+        return;
+      }
+
+      if (!penaltiesData[student]) penaltiesData[student] = [];
+
+      penaltiesData[student].push({
+        date: date,
+        reason: reason,
+        book: book,
+        isPaid: false
+      });
+
+      saveDataToCloud();
+      
+      document.getElementById("formDate").value = "";
+      document.getElementById("formReason").value = "";
+      document.getElementById("formBook").value = "";
+
+      alert(`ለ ${student} ቅጣቱ ተመዝግቧል!`);
+      selectedStudent = student;
+      render();
+    }
+
+    function togglePaid(student, index) {
+      penaltiesData[student][index].isPaid = !penaltiesData[student][index].isPaid;
+      saveDataToCloud();
+    }
+
+    function deletePenalty(student, index) {
+      if (confirm("ይህን የቅጣት መዝገብ መሰረዝ ትፈልጋለህ?")) {
+        penaltiesData[student].splice(index, 1);
+        saveDataToCloud();
+      }
+    }
+
+    function render() {
+      document.getElementById("profiles").innerHTML = students.map(name => `
+        <div class="profile-chip ${selectedStudent === name ? 'active' : ''}"
+             onclick="selectStudent('${name}')">
+          <span>👤</span>
+          ${name}
+        </div>
+      `).join('');
+
+      if (isAdmin) {
+        document.getElementById("adminPanel").classList.add("active");
+        document.getElementById("actionHeader").style.display = "table-cell";
+      } else {
+        document.getElementById("adminPanel").classList.remove("active");
+        document.getElementById("actionHeader").style.display = "none";
+      }
+
+      document.getElementById("tableNameBadge").innerText = `የ${selectedStudent} የቅጣት ሰንጠረዥ`;
+      const records = penaltiesData[selectedStudent] || [];
+      const totalPill = document.getElementById("totalPill");
+
+      if (records.length === 0) {
+        totalPill.innerText = "0 ቅጣት";
+        totalPill.className = "total-penalty-pill";
+      } else {
+        const unpaid = records.filter(r => !r.isPaid).length;
+        totalPill.innerText = `${records.length} ቅጣት (${unpaid} በእዳ)`;
+        totalPill.className = "total-penalty-pill has-debt";
+      }
+
+      const tbody = document.getElementById("tableBody");
+      if (records.length === 0) {
+        tbody.innerHTML = `
+          <tr class="empty-row">
+            <td colspan="${isAdmin ? 6 : 5}">ምንም የተመዘገበ ቅጣት የለም።</td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = records.map((r, i) => `
+          <tr>
+            <td><b>${i + 1}</b></td>
+            <td>${r.date}</td>
+            <td>${r.reason}</td>
+            <td>📚 ${r.book}</td>
+            <td>
+              <span class="status-tag ${r.isPaid ? 'status-done' : 'status-debt'}">
+                ${r.isPaid ? 'ተገዝቷል ✓' : 'በእዳ ላይ'}
+              </span>
+            </td>
+            ${isAdmin ? `
+              <td>
+                <button class="action-btn" title="ሁኔታ ቀይር" onclick="togglePaid('${selectedStudent}', ${i})">🔄</button>
+                <button class="action-btn" title="ሰርዝ" onclick="deletePenalty('${selectedStudent}', ${i})">🗑️</button>
+              </td>
+            ` : ''}
+          </tr>
+        `).join('');
+      }
+    }
+
+    render();
+    loadDataFromCloud();
+  </script>
+</body>
+</html>

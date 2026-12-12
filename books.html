@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>የዶርማችን መፅሀፍት</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      color: #0c4a6e;
+      min-height: 100vh;
+      padding-bottom: 36px;
+    }
+    .top-bar {
+      background: #0284c7;
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+    }
+    .back-btn {
+      background: #eab64d;
+      color: #1f2937;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 20px;
+    }
+    .page-title { font-size: 16px; font-weight: 800; }
+    .container { width: 100%; max-width: 520px; margin: 0 auto; padding: 14px; }
+    .profile-bar {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 8px 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #bae6fd;
+    }
+    .profile-label { 
+      font-size: 12px; 
+      font-weight: 800; 
+      color: #0284c7; 
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      padding: 4px;
+    }
+    .profiles-list { display: flex; gap: 4px; }
+    .user-pill {
+      border: 1.5px solid #bae6fd;
+      background: #f0f9ff;
+      color: #0369a1;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .user-pill.active { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+    .table-card {
+      width: 100%;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.12);
+      border: 1.5px solid #bae6fd;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .table-header-title {
+      padding: 12px 14px;
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    th { background: #f0f9ff; color: #0369a1; padding: 10px 8px; font-weight: 800; border-bottom: 1px solid #bae6fd; white-space: nowrap; }
+    td { padding: 12px 8px; border-bottom: 1px solid #f1f5f9; color: #1e293b; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    .rank-badge { background: #eab64d; color: #1f2937; font-size: 11px; font-weight: 800; padding: 3px 6px; border-radius: 6px; }
+    .arrow-btns { display: flex; gap: 4px; }
+    .arrow-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .arrow-btn.my-vote { background: #facc15; border-color: #ca8a04; color: #1f2937; }
+    .boxes-group { display: flex; gap: 4px; }
+    .box-vote {
+      width: 24px;
+      height: 24px;
+      border: 2px solid #cbd5e1;
+      border-radius: 5px;
+      background: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+    .box-vote.filled { background: #facc15; border-color: #ca8a04; color: #78350f; font-weight: 800; }
+    .add-form { display: flex; gap: 6px; padding: 12px; background: #f8fafc; border-bottom: 1px solid #bae6fd; }
+    .text-input { flex: 1; padding: 8px 12px; font-size: 12.5px; border: 1.5px solid #cbd5e1; border-radius: 8px; outline: none; }
+    .text-input:focus { border-color: #0284c7; }
+    .add-btn { background: #0284c7; color: #ffffff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .del-btn { background: #fee2e2; border: 1px solid #fca5a5; color: #b91c1c; cursor: pointer; font-size: 13px; padding: 4px 8px; border-radius: 6px; }
+    .empty-row { text-align: center; color: #94a3b8; font-weight: 600; padding: 24px 10px; }
+    .pin-modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .pin-modal-overlay.open { display: flex; }
+    .pin-modal-card { background: #ffffff; width: 100%; max-width: 300px; border-radius: 16px; padding: 20px 18px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
+    .pin-title { font-size: 16px; font-weight: 800; color: #0284c7; margin-bottom: 4px; }
+    .pin-sub { font-size: 12px; color: #64748b; margin-bottom: 14px; }
+    .pin-box { width: 100%; max-width: 180px; padding: 10px; font-size: 20px; letter-spacing: 6px; text-align: center; border: 2px solid #0284c7; border-radius: 10px; outline: none; margin-bottom: 16px; }
+    .modal-btns { display: flex; gap: 8px; justify-content: center; }
+    .modal-btn { flex: 1; padding: 10px; border-radius: 8px; font-weight: 800; font-size: 13px; border: none; cursor: pointer; }
+    .modal-cancel { background: #e2e8f0; color: #475569; }
+    .modal-ok { background: #0284c7; color: #ffffff; }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a href="page2.html" class="back-btn">← Home</a>
+    <div class="page-title">የዶርማችን መፅሀፍት 📚</div>
+    <div style="width:54px;"></div>
+  </div>
+
+  <div class="container">
+    <div class="profile-bar">
+      <div class="profile-label" onclick="handleSecretTap()" title="Secret Tap">👤 ድምፅ ሰጪህ፦</div>
+      <div class="profiles-list" id="userSelector"></div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-header-title">
+        <span>🎯 የሚገዙ መፅሀፍት ዝርዝር (በቅድመ-ተከተል)</span>
+        <span style="font-size:11px; font-weight:600;">(3 ድምፅ ደረጃ ያቀያይራል)</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr id="buyingHeaderRow">
+            <th style="width:45px;">ደረጃ</th>
+            <th>የመፅሀፍ ስም</th>
+            <th style="width:130px; text-align:center;">የደረጃ ድምፅ</th>
+          </tr>
+        </thead>
+        <tbody id="buyingTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="table-card">
+      <div class="table-header-title" style="background:#0369a1;">
+        <span>💡 የመፅሀፍት ምርጫ ማስቀመጫ</span>
+        <span style="font-size:11px; font-weight:600;">(3 ድምፅ ወደሚገዛ ያስገባል)</span>
+      </div>
+
+      <div class="add-form">
+        <input type="text" id="suggestInput" class="text-input" placeholder="የምትፈልጉትን የመፅሀፍ ስም ፃፍ...">
+        <button class="add-btn" onclick="addSuggestion()">አስገባ</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr id="suggestHeaderRow">
+            <th style="width:35px;">#</th>
+            <th>የመፅሀፍ ስም</th>
+            <th style="width:120px; text-align:center;">ድምፅ (4 ሳጥኖች)</th>
+          </tr>
+        </thead>
+        <tbody id="suggestTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="pin-modal-overlay" id="pinModal">
+    <div class="pin-modal-card">
+      <div class="pin-title">🔒 የአድሚን መለያ</div>
+      <div class="pin-sub">የአድሚን ሚስጥር ፒን አስገባ፦</div>
+      <input type="password" id="modalPinBox" class="pin-box" maxlength="6" inputmode="numeric" placeholder="••••">
+      <div class="modal-btns">
+        <button class="modal-btn modal-cancel" onclick="closePinModal()">ተመለስ</button>
+        <button class="modal-btn modal-ok" onclick="submitModalPin()">አረጋግጥ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 🌐 የ Cloud መረጃዎች (የራስህን አስገባ)
+    // ==========================================
+    const BIN_ID = "የመፅሀፍት_BIN_ID_እዚህ_ይግባ";
+    const MASTER_KEY = "የአንተ_MASTER_KEY_እዚህ_ይግባ";
+    const ADMIN_PIN = "2019";
+
+    const members = ["ፍፁም", "ኤልሻዳይ", "Admin", "ዲን"];
+    let currentUser = localStorage.getItem("dormUser") || "ፍፁም";
+    if (!members.includes(currentUser)) currentUser = "ፍፁም";
+
+    let isAdminUnlocked = false;
+
+    let buyingList = JSON.parse(localStorage.getItem("dormBuyingListFinal")) || [];
+    let suggestions = JSON.parse(localStorage.getItem("dormSuggestionsFinal")) || [];
+
+    // 📡 1. ከ Cloud ላይ መፅሀፍትን ማምጣት
+    async function loadDataFromCloud() {
+      if (!BIN_ID || BIN_ID.includes("እዚህ_ይግባ")) return;
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+          headers: { "X-Master-Key": MASTER_KEY }
+        });
+        if (res.ok) {
+          const result = await res.json();
+          if (result.record) {
+            buyingList = result.record.buyingList || [];
+            suggestions = result.record.suggestions || [];
+            localStorage.setItem("dormBuyingListFinal", JSON.stringify(buyingList));
+            localStorage.setItem("dormSuggestionsFinal", JSON.stringify(suggestions));
+            render();
+          }
+        }
+      } catch (err) {
+        console.log("Cloud load offline/error:", err);
+      }
+    }
+
+    // 🚀 2. ወደ Cloud ላይ መፅሀፍትን ማስቀመጥ
+    async function saveData() {
+      localStorage.setItem("dormBuyingListFinal", JSON.stringify(buyingList));
+      localStorage.setItem("dormSuggestionsFinal", JSON.stringify(suggestions));
+      render();
+
+      if (!BIN_ID || BIN_ID.includes("እዚህ_ይግባ")) return;
+      try {
+        await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Master-Key": MASTER_KEY
+          },
+          body: JSON.stringify({ buyingList, suggestions })
+        });
+      } catch (err) {
+        console.error("Cloud save error:", err);
+      }
+    }
+
+    function switchUser(name) {
+      currentUser = name;
+      if (name !== "Admin") {
+        isAdminUnlocked = false;
+      }
+      localStorage.setItem("dormUser", name);
+      render();
+    }
+
+    let tapCount = 0;
+    let tapTimer = null;
+
+    function handleSecretTap() {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 800);
+
+      if (tapCount >= 3) {
+        tapCount = 0;
+        if (currentUser === "Admin" && isAdminUnlocked) {
+          alert("አድሚን ሆይ፣ ቀድመህ ገብተሃል!");
+          return;
+        }
+        document.getElementById("modalPinBox").value = "";
+        document.getElementById("pinModal").classList.add("open");
+        document.getElementById("modalPinBox").focus();
+      }
+    }
+
+    function closePinModal() {
+      document.getElementById("pinModal").classList.remove("open");
+    }
+
+    function submitModalPin() {
+      const enteredPin = document.getElementById("modalPinBox").value.trim();
+      if (enteredPin === ADMIN_PIN) {
+        isAdminUnlocked = true;
+        currentUser = "Admin";
+        localStorage.setItem("dormUser", "Admin");
+        closePinModal();
+        render();
+        alert("እንኳን ደህና መጣህ አድሚን! የመሰረዣ ቁልፎች (🗑️) ተከፍተዋል። ✓");
+      } else {
+        alert("የተሳሳተ ፒን ነው! እባክህ ደግመህ ሞክር። ❌");
+      }
+    }
+
+    function addSuggestion() {
+      const input = document.getElementById("suggestInput");
+      const title = input.value.trim();
+      if (!title) {
+        alert("እባክህ የመፅሀፉን ስም አስገባ!");
+        return;
+      }
+
+      suggestions.push({
+        id: Date.now(),
+        title: title,
+        voters: []
+      });
+
+      input.value = "";
+      saveData();
+    }
+
+    function toggleBoxVote(bookId) {
+      const book = suggestions.find(b => b.id === bookId);
+      if (!book) return;
+
+      const idx = book.voters.indexOf(currentUser);
+      if (idx !== -1) {
+        book.voters.splice(idx, 1);
+      } else {
+        book.voters.push(currentUser);
+      }
+
+      if (book.voters.length >= 3) {
+        suggestions = suggestions.filter(b => b.id !== bookId);
+        buyingList.push({
+          id: book.id,
+          title: book.title,
+          upVoters: [],
+          downVoters: []
+        });
+        alert(`«${book.title}» 3 ድምፅ ስላገኘ ወደ «የሚገዙ መፅሀፍት ዝርዝር» ገብቷል! 🎉`);
+      }
+
+      saveData();
+    }
+
+    function voteUp(index) {
+      if (index === 0) {
+        alert("መፅሀፉ ቀድሞውኑ 1ኛ ደረጃ ላይ ነው ያለው!");
+        return;
+      }
+
+      const book = buyingList[index];
+      const hasUp = book.upVoters.includes(currentUser);
+
+      book.downVoters = book.downVoters.filter(u => u !== currentUser);
+
+      if (hasUp) {
+        book.upVoters = book.upVoters.filter(u => u !== currentUser);
+      } else {
+        book.upVoters.push(currentUser);
+      }
+
+      if (book.upVoters.length >= 3) {
+        book.upVoters = [];
+        book.downVoters = [];
+        const temp = buyingList[index - 1];
+        buyingList[index - 1] = buyingList[index];
+        buyingList[index] = temp;
+        alert(`«${buyingList[index - 1].title}» በ 3 ድምፅ ወደ ላይ 1 ደረጃ ከፍ ብሏል! 🚀`);
+      }
+
+      saveData();
+    }
+
+    function voteDown(index) {
+      if (index === buyingList.length - 1) {
+        alert("መፅሀፉ መጨረሻ ደረጃ ላይ ነው ያለው!");
+        return;
+      }
+
+      const book = buyingList[index];
+      const hasDown = book.downVoters.includes(currentUser);
+
+      book.upVoters = book.upVoters.filter(u => u !== currentUser);
+
+      if (hasDown) {
+        book.downVoters = book.downVoters.filter(u => u !== currentUser);
+      } else {
+        book.downVoters.push(currentUser);
+      }
+
+      if (book.downVoters.length >= 3) {
+        book.upVoters = [];
+        book.downVoters = [];
+        const temp = buyingList[index + 1];
+        buyingList[index + 1] = buyingList[index];
+        buyingList[index] = temp;
+        alert(`«${buyingList[index + 1].title}» ወደ ታች 1 ደረጃ ወርዷል! 📉`);
+      }
+
+      saveData();
+    }
+
+    function deleteSuggestion(bookId) {
+      if (!isAdminUnlocked) return;
+      if (confirm("ይህን መፅሀፍ ከምርጫ ዝርዝር ውስጥ ሙሉ በሙሉ መሰረዝ ትፈልጋለህ?")) {
+        suggestions = suggestions.filter(b => b.id !== bookId);
+        saveData();
+      }
+    }
+
+    function deleteBuyingBook(index) {
+      if (!isAdminUnlocked) return;
+      if (confirm("ይህን መፅሀፍ ከሚገዙ መፅሀፍት ዝርዝር ውስጥ ሙሉ በሙሉ መሰረዝ ትፈልጋለህ?")) {
+        buyingList.splice(index, 1);
+        saveData();
+      }
+    }
+
+    function render() {
+      const canDelete = (currentUser === "Admin" && isAdminUnlocked);
+
+      document.getElementById("userSelector").innerHTML = members.map(m => `
+        <button class="user-pill ${currentUser === m ? 'active' : ''}" onclick="switchUser('${m}')">${m}</button>
+      `).join('');
+
+      document.getElementById("buyingHeaderRow").innerHTML = `
+        <th style="width:45px;">ደረጃ</th>
+        <th>የመፅሀፍ ስም</th>
+        <th style="width:130px; text-align:center;">የደረጃ ድምፅ</th>
+        ${canDelete ? '<th style="width:45px; text-align:center;">ሰርዝ</th>' : ''}
+      `;
+
+      const buyingTbody = document.getElementById("buyingTableBody");
+      const buyingColspan = canDelete ? 4 : 3;
+
+      if (buyingList.length === 0) {
+        buyingTbody.innerHTML = `<tr><td colspan="${buyingColspan}" class="empty-row">እስካሁን ምንም የሚገዛ መፅሀፍ አልተመረጠም።</td></tr>`;
+      } else {
+        buyingTbody.innerHTML = buyingList.map((item, index) => {
+          const isMyUp = item.upVoters.includes(currentUser);
+          const isMyDown = item.downVoters.includes(currentUser);
+
+          return `
+            <tr>
+              <td><span class="rank-badge">${index + 1}ኛ</span></td>
+              <td style="font-weight:800;">${item.title}</td>
+              <td style="text-align:center;">
+                <div class="arrow-btns" style="justify-content:center;">
+                  <button class="arrow-btn ${isMyUp ? 'my-vote' : ''}" onclick="voteUp(${index})">
+                    ⬆️ ${item.upVoters.length}/3
+                  </button>
+                  <button class="arrow-btn ${isMyDown ? 'my-vote' : ''}" onclick="voteDown(${index})">
+                    ⬇️ ${item.downVoters.length}/3
+                  </button>
+                </div>
+              </td>
+              ${canDelete ? `
+                <td style="text-align:center;">
+                  <button class="del-btn" title="መፅሀፉን ሰርዝ" onclick="deleteBuyingBook(${index})">🗑️</button>
+                </td>
+              ` : ''}
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById("suggestHeaderRow").innerHTML = `
+        <th style="width:35px;">#</th>
+        <th>የመፅሀፍ ስም</th>
+        <th style="width:120px; text-align:center;">ድምፅ (4 ሳጥኖች)</th>
+        ${canDelete ? '<th style="width:45px; text-align:center;">ሰርዝ</th>' : ''}
+      `;
+
+      const suggestTbody = document.getElementById("suggestTableBody");
+      const suggestColspan = canDelete ? 4 : 3;
+
+      if (suggestions.length === 0) {
+        suggestTbody.innerHTML = `<tr><td colspan="${suggestColspan}" class="empty-row">ምንም የተጠቆመ መፅሀፍ የለም። ከላይ ስም አስገባ!</td></tr>`;
+      } else {
+        suggestTbody.innerHTML = suggestions.map((item, i) => {
+          const voteCount = item.voters.length;
+          return `
+            <tr>
+              <td><b>${i + 1}</b></td>
+              <td style="font-weight:700;">${item.title}</td>
+              <td style="text-align:center;">
+                <div class="boxes-group" style="justify-content:center;" onclick="toggleBoxVote(${item.id})">
+                  ${[1, 2, 3, 4].map(bNum => `
+                    <div class="box-vote ${voteCount >= bNum ? 'filled' : ''}">
+                      ${voteCount >= bNum ? '✓' : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              </td>
+              ${canDelete ? `
+                <td style="text-align:center;">
+                  <button class="del-btn" title="መፅሀፉን ሰርዝ" onclick="deleteSuggestion(${item.id})">🗑️</button>
+                </td>
+              ` : ''}
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    render();
+    loadDataFromCloud(); // ገፁ ሲከፈት ከ Cloud ያወርዳል
+  </script>
+</body>
+</html>
