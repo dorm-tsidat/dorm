@@ -34,40 +34,39 @@
       padding: 6px 14px;
       border-radius: 20px;
     }
-    .page-title { font-size: 16px; font-weight: 800; }
-    .container { width: 100%; max-width: 520px; margin: 0 auto; padding: 14px; }
-    .profile-bar {
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 8px 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border: 1px solid #bae6fd;
-    }
-    .profile-label { 
-      font-size: 12px; 
-      font-weight: 800; 
-      color: #0284c7; 
+    .page-title {
+      font-size: 16px;
+      font-weight: 800;
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
-      padding: 4px;
-    }
-    .profiles-list { display: flex; gap: 4px; }
-    .user-pill {
-      border: 1.5px solid #bae6fd;
-      background: #f0f9ff;
-      color: #0369a1;
       padding: 4px 8px;
-      border-radius: 8px;
-      font-size: 11.5px;
+    }
+    .container { width: 100%; max-width: 520px; margin: 0 auto; padding: 14px; }
+    .admin-banner {
+      display: none;
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
       font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .admin-banner.show { display: flex; }
+    .lock-btn {
+      background: #b91c1c;
+      color: #ffffff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
       cursor: pointer;
     }
-    .user-pill.active { background: #0284c7; color: #ffffff; border-color: #0284c7; }
     .table-card {
       width: 100%;
       background: #ffffff;
@@ -86,6 +85,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
     table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
     th { background: #f0f9ff; color: #0369a1; padding: 10px 8px; font-weight: 800; border-bottom: 1px solid #bae6fd; white-space: nowrap; }
@@ -104,14 +104,13 @@
       cursor: pointer;
     }
     .arrow-btn.my-vote { background: #facc15; border-color: #ca8a04; color: #1f2937; }
-    .boxes-group { display: flex; gap: 4px; }
+    .boxes-group { display: flex; gap: 4px; cursor: pointer; }
     .box-vote {
       width: 24px;
       height: 24px;
       border: 2px solid #cbd5e1;
       border-radius: 5px;
       background: #ffffff;
-      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -149,20 +148,20 @@
 
   <div class="top-bar">
     <a href="page2.html" class="back-btn">← Home</a>
-    <div class="page-title">የዶርማችን መፅሀፍት 📚</div>
+    <div class="page-title" onclick="handleSecretTap()">የዶርማችን መፅሀፍት 📚</div>
     <div style="width:54px;"></div>
   </div>
 
   <div class="container">
-    <div class="profile-bar">
-      <div class="profile-label" onclick="handleSecretTap()" title="Secret Tap">👤 ድምፅ ሰጪህ፦</div>
-      <div class="profiles-list" id="userSelector"></div>
+    <div class="admin-banner" id="adminBanner">
+      <span>🔓 የአድሚን መሰረዣ ክፍት ነው</span>
+      <button class="lock-btn" onclick="lockAdmin()">🔒 ዝጋ</button>
     </div>
 
     <div class="table-card">
       <div class="table-header-title">
         <span>🎯 የሚገዙ መፅሀፍት ዝርዝር (በቅድመ-ተከተል)</span>
-        <span style="font-size:11px; font-weight:600;">(3ድምፅች ቅድመ ተከተል ለመቀየር)</span>
+        <span style="font-size:11px; font-weight:600;">(3 ድምፅ ቅድመ ተከተል ለመቀየር)</span>
       </div>
 
       <table>
@@ -214,28 +213,31 @@
   </div>
 
   <script>
-    // ==========================================
-    // 🌐 የ Cloud መረጃዎች (የራስህን አስገባ)
-    // ==========================================
     const BIN_ID = "6b1e89e49ae09061bbab8098";
-    const MASTER_KEY = "6b1dbb5c75de94618d562d30";
+    const ACCESS_KEY = "$2a$10$YjMw0PFkxcOGafLZyxj5RekJcklNxpnhrTpXghwIPna5BrzKjeHhi";
     const ADMIN_PIN = "2019";
 
-    const members = ["ፍፁም", "ኤልሻዳይ", "Admin", "ዲን"];
-    let currentUser = localStorage.getItem("dormUser") || "ፍፁም";
-    if (!members.includes(currentUser)) currentUser = "ፍፁም";
+    let myVoterId = localStorage.getItem("dormAnonVoterId");
+    if (!myVoterId) {
+      myVoterId = "voter_" + Math.random().toString(36).substring(2, 10);
+      localStorage.setItem("dormAnonVoterId", myVoterId);
+    }
 
     let isAdminUnlocked = false;
-
     let buyingList = JSON.parse(localStorage.getItem("dormBuyingListFinal")) || [];
     let suggestions = JSON.parse(localStorage.getItem("dormSuggestionsFinal")) || [];
 
-    // 📡 1. ከ Cloud ላይ መፅሀፍትን ማምጣት
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
     async function loadDataFromCloud() {
-      if (!BIN_ID || BIN_ID.includes("እዚህ_ይግባ")) return;
+      if (!BIN_ID || BIN_ID.includes("አስገባ")) return;
       try {
         const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
-          headers: { "X-Master-Key": MASTER_KEY }
+          headers: { "X-Access-Key": ACCESS_KEY }
         });
         if (res.ok) {
           const result = await res.json();
@@ -248,38 +250,28 @@
           }
         }
       } catch (err) {
-        console.log("Cloud load offline/error:", err);
+        console.log("Cloud load error:", err);
       }
     }
 
-    // 🚀 2. ወደ Cloud ላይ መፅሀፍትን ማስቀመጥ
     async function saveData() {
       localStorage.setItem("dormBuyingListFinal", JSON.stringify(buyingList));
       localStorage.setItem("dormSuggestionsFinal", JSON.stringify(suggestions));
       render();
 
-      if (!BIN_ID || BIN_ID.includes("እዚህ_ይግባ")) return;
+      if (!BIN_ID || BIN_ID.includes("አስገባ")) return;
       try {
         await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
-            "X-Master-Key": MASTER_KEY
+            "X-Access-Key": ACCESS_KEY
           },
           body: JSON.stringify({ buyingList, suggestions })
         });
       } catch (err) {
         console.error("Cloud save error:", err);
       }
-    }
-
-    function switchUser(name) {
-      currentUser = name;
-      if (name !== "Admin") {
-        isAdminUnlocked = false;
-      }
-      localStorage.setItem("dormUser", name);
-      render();
     }
 
     let tapCount = 0;
@@ -292,7 +284,7 @@
 
       if (tapCount >= 3) {
         tapCount = 0;
-        if (currentUser === "Admin" && isAdminUnlocked) {
+        if (isAdminUnlocked) {
           alert("አድሚን ሆይ፣ ቀድመህ ገብተሃል!");
           return;
         }
@@ -310,8 +302,6 @@
       const enteredPin = document.getElementById("modalPinBox").value.trim();
       if (enteredPin === ADMIN_PIN) {
         isAdminUnlocked = true;
-        currentUser = "Admin";
-        localStorage.setItem("dormUser", "Admin");
         closePinModal();
         render();
         alert("እንኳን ደህና መጣህ አድሚን! የመሰረዣ ቁልፎች (🗑️) ተከፍተዋል። ✓");
@@ -319,6 +309,15 @@
         alert("የተሳሳተ ፒን ነው! እባክህ ደግመህ ሞክር። ❌");
       }
     }
+
+    function lockAdmin() {
+      isAdminUnlocked = false;
+      render();
+    }
+
+    document.getElementById("modalPinBox").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") submitModalPin();
+    });
 
     function addSuggestion() {
       const input = document.getElementById("suggestInput");
@@ -341,12 +340,13 @@
     function toggleBoxVote(bookId) {
       const book = suggestions.find(b => b.id === bookId);
       if (!book) return;
+      if (!Array.isArray(book.voters)) book.voters = [];
 
-      const idx = book.voters.indexOf(currentUser);
+      const idx = book.voters.indexOf(myVoterId);
       if (idx !== -1) {
         book.voters.splice(idx, 1);
       } else {
-        book.voters.push(currentUser);
+        book.voters.push(myVoterId);
       }
 
       if (book.voters.length >= 3) {
@@ -370,14 +370,16 @@
       }
 
       const book = buyingList[index];
-      const hasUp = book.upVoters.includes(currentUser);
+      if (!Array.isArray(book.upVoters)) book.upVoters = [];
+      if (!Array.isArray(book.downVoters)) book.downVoters = [];
 
-      book.downVoters = book.downVoters.filter(u => u !== currentUser);
+      const hasUp = book.upVoters.includes(myVoterId);
+      book.downVoters = book.downVoters.filter(u => u !== myVoterId);
 
       if (hasUp) {
-        book.upVoters = book.upVoters.filter(u => u !== currentUser);
+        book.upVoters = book.upVoters.filter(u => u !== myVoterId);
       } else {
-        book.upVoters.push(currentUser);
+        book.upVoters.push(myVoterId);
       }
 
       if (book.upVoters.length >= 3) {
@@ -399,14 +401,16 @@
       }
 
       const book = buyingList[index];
-      const hasDown = book.downVoters.includes(currentUser);
+      if (!Array.isArray(book.upVoters)) book.upVoters = [];
+      if (!Array.isArray(book.downVoters)) book.downVoters = [];
 
-      book.upVoters = book.upVoters.filter(u => u !== currentUser);
+      const hasDown = book.downVoters.includes(myVoterId);
+      book.upVoters = book.upVoters.filter(u => u !== myVoterId);
 
       if (hasDown) {
-        book.downVoters = book.downVoters.filter(u => u !== currentUser);
+        book.downVoters = book.downVoters.filter(u => u !== myVoterId);
       } else {
-        book.downVoters.push(currentUser);
+        book.downVoters.push(myVoterId);
       }
 
       if (book.downVoters.length >= 3) {
@@ -438,11 +442,8 @@
     }
 
     function render() {
-      const canDelete = (currentUser === "Admin" && isAdminUnlocked);
-
-      document.getElementById("userSelector").innerHTML = members.map(m => `
-        <button class="user-pill ${currentUser === m ? 'active' : ''}" onclick="switchUser('${m}')">${m}</button>
-      `).join('');
+      const canDelete = isAdminUnlocked;
+      document.getElementById("adminBanner").classList.toggle("show", canDelete);
 
       document.getElementById("buyingHeaderRow").innerHTML = `
         <th style="width:45px;">ደረጃ</th>
@@ -458,20 +459,22 @@
         buyingTbody.innerHTML = `<tr><td colspan="${buyingColspan}" class="empty-row">እስካሁን ምንም የሚገዛ መፅሀፍ አልተመረጠም።</td></tr>`;
       } else {
         buyingTbody.innerHTML = buyingList.map((item, index) => {
-          const isMyUp = item.upVoters.includes(currentUser);
-          const isMyDown = item.downVoters.includes(currentUser);
+          const upVoters = Array.isArray(item.upVoters) ? item.upVoters : [];
+          const downVoters = Array.isArray(item.downVoters) ? item.downVoters : [];
+          const isMyUp = upVoters.includes(myVoterId);
+          const isMyDown = downVoters.includes(myVoterId);
 
           return `
             <tr>
               <td><span class="rank-badge">${index + 1}ኛ</span></td>
-              <td style="font-weight:800;">${item.title}</td>
+              <td style="font-weight:800;">${escapeHtml(item.title)}</td>
               <td style="text-align:center;">
                 <div class="arrow-btns" style="justify-content:center;">
                   <button class="arrow-btn ${isMyUp ? 'my-vote' : ''}" onclick="voteUp(${index})">
-                    ⬆️ ${item.upVoters.length}/3
+                    ⬆️ ${upVoters.length}/3
                   </button>
                   <button class="arrow-btn ${isMyDown ? 'my-vote' : ''}" onclick="voteDown(${index})">
-                    ⬇️ ${item.downVoters.length}/3
+                    ⬇️ ${downVoters.length}/3
                   </button>
                 </div>
               </td>
@@ -499,11 +502,12 @@
         suggestTbody.innerHTML = `<tr><td colspan="${suggestColspan}" class="empty-row">ምንም የተጠቆመ መፅሀፍ የለም። ከላይ ስም አስገባ!</td></tr>`;
       } else {
         suggestTbody.innerHTML = suggestions.map((item, i) => {
-          const voteCount = item.voters.length;
+          const voters = Array.isArray(item.voters) ? item.voters : [];
+          const voteCount = voters.length;
           return `
             <tr>
               <td><b>${i + 1}</b></td>
-              <td style="font-weight:700;">${item.title}</td>
+              <td style="font-weight:700;">${escapeHtml(item.title)}</td>
               <td style="text-align:center;">
                 <div class="boxes-group" style="justify-content:center;" onclick="toggleBoxVote(${item.id})">
                   ${[1, 2, 3, 4].map(bNum => `
@@ -525,7 +529,7 @@
     }
 
     render();
-    loadDataFromCloud(); // ገፁ ሲከፈት ከ Cloud ያወርዳል
+    loadDataFromCloud();
   </script>
 </body>
 </html>
